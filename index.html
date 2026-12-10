@@ -157,6 +157,29 @@ svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;str
 .sg{display:flex;border:1px solid currentColor;border-radius:999px;overflow:hidden}
 .sg button{font:inherit;min-height:36px;padding:4px 14px;border:0;background:transparent;color:inherit;cursor:pointer}
 .sg button[aria-pressed=true]{background:light-dark(#1a1a1a,#f2f2f2);color:light-dark(#fff,#000)}
+.wbar{order:-1;display:flex;align-items:center;gap:4px;margin:-14px -16px 12px;padding:0 4px 0 8px;height:28px;font-size:12px;user-select:none}
+.wbar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wbar i{font-style:normal;display:grid;place-items:center;flex:none}
+.os-w2k{--bg:#d4d0c8;--fg:#000;--ac:#0a246a;--r:0px;--ff:Tahoma,Verdana,sans-serif;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:1px 1px 0 #000}
+.os-w2k .wbar{background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff;font:700 11px Tahoma,Verdana,sans-serif;height:22px;margin:-12px -14px 12px;padding:0 3px 0 6px}
+.os-w2k .wbar i{width:16px;height:14px;background:#d4d0c8;color:#000;border:1px solid;border-color:#fff #404040 #404040 #fff;font:700 10px/1 Tahoma,sans-serif}
+.os-w2k .wbar i:last-child{margin-left:2px}
+.os-w2k .go{background:#d4d0c8;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;box-shadow:none;font:12px Tahoma,sans-serif;text-shadow:none;text-decoration:none;width:auto;height:auto;min-height:26px;padding:0 14px;letter-spacing:0;text-transform:none}
+.os-xp{--bg:#ece9d8;--fg:#000;--ac:#2fa52f;--r:9px;--ff:Tahoma,Verdana,sans-serif;border:3px solid #0831d9;border-top:0;border-radius:9px 9px 2px 2px}
+.os-xp .wbar{background:linear-gradient(#0997ff,#0053ee 12%,#0050ee 80%,#06f);color:#fff;font:700 13px "Trebuchet MS",Tahoma,sans-serif;text-shadow:1px 1px #0a1883;height:30px;margin:-14px -13px 12px;border-radius:8px 8px 0 0;padding:0 5px 0 8px}
+.os-xp .wbar i{width:21px;height:21px;border:1px solid #fff;border-radius:3px;background:linear-gradient(#3c8cff,#0047d8);color:#fff;font:700 11px/1 Tahoma,sans-serif}
+.os-xp .wbar i:last-child{background:linear-gradient(#ff8a6b,#e04343 60%,#c02b1f)}
+.os-xp .go{background:linear-gradient(#fff,#ecebe6 85%,#d6d0c5);color:#000;border:1px solid #003c74;border-radius:3px;box-shadow:none;font:12px Tahoma,sans-serif;text-shadow:none;text-decoration:none;width:auto;height:auto;min-height:26px;padding:0 16px;letter-spacing:0;text-transform:none}
+.os-w11{--bg:#f3f3f3;--fg:#1a1a1a;--ac:#005fb8;--r:8px;--ff:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;border:1px solid #d6d6d6;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.os-w11 .wbar{height:32px;color:#1a1a1a;margin:-14px -16px 10px;padding:0 0 0 12px}
+.os-w11 .wbar i{width:40px;height:32px;font-size:12px;color:#444}
+.os-w11 .go{background:#005fb8;color:#fff;border:0;border-radius:4px;box-shadow:none;font:600 13px "Segoe UI",system-ui,sans-serif;text-shadow:none;text-decoration:none;width:auto;height:auto;min-height:32px;padding:0 18px;letter-spacing:0;text-transform:none}
+.os-mac{--bg:#ececec;--fg:#1d1d1f;--ac:#007aff;--r:11px;--ff:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;border:1px solid #c8c8c8;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.os-mac .wbar{height:30px;background:linear-gradient(#ebebeb,#d5d5d5);border-bottom:1px solid #b9b9b9;color:#4d4d4d;font:600 12px -apple-system,"Helvetica Neue",Arial,sans-serif;margin:-14px -16px 12px;padding:0 12px;border-radius:10px 10px 0 0;gap:8px}
+.os-mac .wbar b{width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2);flex:none}.os-mac .wbar b:nth-child(2){background:#febc2e}.os-mac .wbar b:nth-child(3){background:#28c840}
+.os-mac .wbar span{text-align:center;margin-right:52px}
+.os-mac .go{background:linear-gradient(#4aa3ff,#007aff);color:#fff;border:0;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.25);font:500 13px -apple-system,"Helvetica Neue",Arial,sans-serif;text-shadow:none;text-decoration:none;width:auto;height:auto;min-height:28px;padding:0 16px;letter-spacing:0;text-transform:none}
+.os-w2k .go::after,.os-xp .go::after,.os-w11 .go::after,.os-mac .go::after{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes orb{to{transform:rotate(720deg)}}
 @keyframes fly{0%{transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(calc(var(--lw,200px) - 22px));opacity:0}}
@@ -258,9 +281,11 @@ const DSC=[()=>`Version ${ri(1,24)}.${ri(0,9)}.${ri(0,99)}`,()=>`Lot n° ${ri(10
 let gid=0;
 const gen=()=>{const k=pick(Object.keys(KD)),d=KD[k],th=pick(PAL);
  return {id:'g'+(++gid),n:pick(d.n),d:pick(DSC)(),z:pick(d.z),ic:d.ic,k,th,ff:pick(FF),r:pick([0,4,8,12,18,24,30]),sz:d.sz,
-  bv:ri(0,11),bp:pick(BP),ph:d.ph||[...STP].sort(()=>R()-.5).slice(0,ri(4,6)),line:pick(LG),rate:ri(20,80)}};
+  bv:ri(0,11),bp:pick(BP),os:k!=='bsod'&&R()<.35?pick(['w2k','xp','w11','mac']):'',wt:pick(WT),ph:d.ph||[...STP].sort(()=>R()-.5).slice(0,ri(4,6)),line:pick(LG),rate:ri(20,80)}};
 const BP=['hr','bl','tl','mc','br','cc','pf','ml','tc','mr','bf'].map(x=>x==='pf'?'bf':x);
 U.forEach((u,i)=>{u.bv=i%12;u.bp=BP[(i*7)%BP.length]});
+const WT=['Mise à jour logicielle','Programme d\'installation','Assistant de mise à jour','Installation en cours','Maintenance du système'];
+const OSM={drv:'w2k',enc:'xp',rep:'w11',cache:'mac',idx:'xp',cfg:'mac'};U.forEach(u=>{if(OSM[u.id]){u.os=OSM[u.id];u.wt=pick(WT)}});
 const BL=[['Lancer','Pause','Reprendre','Relancer'],['Installer','Pause','Reprendre','Réinstaller'],['▶','❚❚','▶','↻'],['','','',''],['Démarrer','Pause','Reprendre','Recommencer'],['EXÉCUTER','PAUSE','REPRENDRE','RELANCER'],['Mettre à jour →','Suspendre','Reprendre →','Relancer ↻'],['⬇','❚❚','▶','↻'],['Appliquer','Pause','Reprendre','Réappliquer'],['$ lancer','$ pause','$ reprendre','$ relancer'],['Télécharger','Pause','Reprendre','Recommencer'],['Go','Stop','Go','↻']];
 const AL=['Lancer','Mettre en pause','Reprendre','Relancer'];
 const ST={idle:0,run:1,paused:2,done:3};
@@ -269,7 +294,8 @@ const S={},runs={};
 const mos=document.getElementById('mos');
 const fresh=u=>{const [a,b]=u.sz;S[u.id]={size:a+R()*(b-a),state:'idle'}};
 const btn=u=>`<button class="go v${u.bv}" data-v="${u.bv}" data-id="${u.id}"></button>`;
-const tileH=u=>`<article class="tile ${u.z} p${u.bp}" id="t-${u.id}" data-s="idle" style="--bg:${u.th[0]};--fg:${u.th[1]};--ac:${u.th[2]};--ff:${u.ff};--r:${u.r}px">${u.bp==='hr'?'':btn(u)}<header><div><h3>${u.n}</h3><p class="m"></p></div>${u.bp==='hr'?btn(u):''}</header><div class="viz"><div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div></div><div class="ft"><span class="sg1"></span><span class="pc1"></span></div><div class="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Terminé</b><span class="dt"></span></div></article>`;
+const wbar=u=>!u.os?'':u.os==='mac'?`<div class="wbar"><b></b><b></b><b></b><span>${u.wt}</span></div>`:`<div class="wbar"><span>${u.wt}</span>${(u.os==='w11'?['—','▢','✕']:['_','□','×']).map(x=>`<i>${x}</i>`).join('')}</div>`;
+const tileH=u=>`<article class="tile ${u.z} p${u.bp}${u.os?' os-'+u.os:''}" id="t-${u.id}" data-s="idle" style="${u.os?'':`--bg:${u.th[0]};--fg:${u.th[1]};--ac:${u.th[2]};--ff:${u.ff};--r:${u.r}px`}">${wbar(u)}${u.bp==='hr'?'':btn(u)}<header><div><h3>${u.n}</h3><p class="m"></p></div>${u.bp==='hr'?btn(u):''}</header><div class="viz"><div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div></div><div class="ft"><span class="sg1"></span><span class="pc1"></span></div><div class="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Terminé</b><span class="dt"></span></div></article>`;
 const T=id=>document.getElementById('t-'+id);
 const meta=u=>{T(u.id).querySelector('.m').textContent=`${u.d} · ${fB(S[u.id].size)}`};
 const add=list=>{list.forEach(fresh);mos.insertAdjacentHTML('beforeend',list.map(tileH).join(''));list.forEach(u=>{meta(u);setB(T(u.id),'idle');idle(u)})};

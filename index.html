@@ -35,9 +35,34 @@ body.and .pill{border-radius:22px;background:light-dark(#0b57d0,#a8c7fa);color:l
 .tile header div{flex:1}
 .tile h3{margin:0;font-size:15px;line-height:1.2;font-weight:700}
 .tile .m{margin:2px 0 0;font-size:12px;opacity:.72}
-.go{font:600 13px/1 system-ui,sans-serif;min-height:34px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:var(--fg);cursor:pointer;white-space:nowrap;flex:none}
-.go:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.tile[data-s=idle] .go{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.go{font:600 13px/1 system-ui,sans-serif;min-height:36px;padding:0 14px;border:0;background:transparent;color:var(--fg);cursor:pointer;white-space:nowrap;flex:none;transition:transform .1s,box-shadow .15s}
+.go:active{transform:scale(.96)}
+.go:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.v0{border-radius:999px;background:var(--ac);color:var(--bg)}
+.tile:not([data-s=idle]) .v0{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px currentColor}
+.v1{border-radius:2px;box-shadow:inset 0 0 0 2px currentColor;text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:800}
+.v2{width:46px;height:46px;padding:0;border-radius:50%;background:var(--ac);color:var(--bg);font-size:17px;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 45%,transparent)}
+.v3{width:64px;height:32px;min-height:0;padding:0;border-radius:16px;background:color-mix(in srgb,var(--fg) 22%,transparent);position:relative;font-size:0}
+.v3::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--fg);transition:left .2s}
+.tile:not([data-s=idle]) .v3{background:var(--ac)}.tile:not([data-s=idle]) .v3::after{left:35px;background:var(--bg)}
+.tile.paused .v3{background:color-mix(in srgb,var(--ac) 45%,transparent)}
+.v4{background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;font:12px Tahoma,Verdana,sans-serif;padding:0 16px;min-height:30px}
+.v4:active{border-color:#404040 #fff #fff #404040;transform:none}
+.v5{border-radius:6px;box-shadow:0 0 0 1.5px var(--ac),0 0 14px color-mix(in srgb,var(--ac) 60%,transparent),inset 0 0 10px color-mix(in srgb,var(--ac) 35%,transparent);color:var(--ac);text-shadow:0 0 8px var(--ac);letter-spacing:.12em;font-size:11px;font-weight:700}
+.v6{padding:0 2px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--ac);font-size:14px}
+.v7{width:52px;height:52px;padding:0;border-radius:14px;background:var(--fg);color:var(--bg);font-size:20px}
+.v8{border-radius:10px;padding:0 18px;min-height:40px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 50%,var(--fg)));color:var(--bg);box-shadow:0 6px 16px -4px color-mix(in srgb,var(--ac) 70%,transparent);font-weight:700}
+.v9{font:12px "Space Mono",monospace;border-left:4px solid var(--ac);background:color-mix(in srgb,var(--fg) 10%,transparent);border-radius:0 4px 4px 0;padding:0 12px}
+.v10{border-radius:4px 18px 4px 18px;background:var(--fg);color:var(--bg);font-weight:800;padding:0 18px}
+.v11{border-radius:50%;width:56px;height:56px;padding:0;box-shadow:inset 0 0 0 3px var(--ac),inset 0 0 0 6px var(--bg),inset 0 0 0 30px color-mix(in srgb,var(--ac) 25%,transparent);font-size:11px;font-weight:800;text-transform:uppercase}
+.dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;padding:8px;border-radius:999px;background:light-dark(rgba(255,255,255,.92),rgba(30,30,30,.92));backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 20px)}
+.dock span{padding:0 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dock button{font:600 14px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border:0;border-radius:999px;cursor:pointer;white-space:nowrap}
+#all{background:light-dark(#005fb8,#60cdff);color:light-dark(#fff,#000)}
+#stop{background:light-dark(#c42b1c,#ff99a4);color:light-dark(#fff,#000)}
+.dock button:disabled{opacity:.4;cursor:default}
+body{padding-bottom:90px}
+@media(max-width:520px){.dock span{display:none}.dock button{padding:0 14px;font-size:13px}}
 .viz{flex:1;min-height:0;position:relative;overflow:hidden;margin:10px 0 6px;display:flex;flex-direction:column;justify-content:center}
 .ph{display:grid;place-items:center;height:100%;opacity:.18}.ph svg{width:72px;height:72px;stroke-width:1.2}
 svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
@@ -128,11 +153,12 @@ svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;str
 </head>
 <body class="win">
 <div class="shell">
- <div class="top"><div><h1 id="ht">Centre de mises à jour</h1><p id="hs">Choisissez une opération à lancer</p></div><div class="sp"></div><button class="pill" id="all">Tout lancer</button></div>
+ <div class="top"><div><h1 id="ht">Centre de mises à jour</h1><p id="hs">Choisissez une opération à lancer</p></div></div>
  <main class="mos" id="mos"></main>
  <div class="more" id="more"><i></i>Recherche d'autres mises à jour…</div>
  <div class="foot"><span>Simulation : aucune modification n'est apportée à l'appareil.</span><div class="sg" id="sg" role="group" aria-label="Apparence"><button data-o="auto">Automatique</button><button data-o="win">Windows</button><button data-o="and">Android</button></div></div>
 </div>
+<div class="dock"><span id="dc"></span><button id="all">Lancer toutes les MAJ</button><button id="stop">Arrêter toutes les MAJ</button></div>
 <div id="ov"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><h2 id="ovp">Travail sur les mises à jour 0 %</h2><p>Ne pas éteindre l'appareil.</p><p>L'opération peut prendre un moment.</p><button class="fsb" id="ovx">Réduire</button></div>
 <script>
 {
@@ -219,14 +245,19 @@ const DSC=[()=>`Version ${ri(1,24)}.${ri(0,9)}.${ri(0,99)}`,()=>`Lot n° ${ri(10
 let gid=0;
 const gen=()=>{const k=pick(Object.keys(KD)),d=KD[k],th=pick(PAL);
  return {id:'g'+(++gid),n:pick(d.n),d:pick(DSC)(),z:pick(d.z),ic:d.ic,k,th,ff:pick(FF),r:pick([0,4,8,12,18,24,30]),sz:d.sz,
-  ph:d.ph||[...STP].sort(()=>R()-.5).slice(0,ri(4,6)),line:pick(LG),rate:ri(20,80)}};
+  bv:ri(0,11),ph:d.ph||[...STP].sort(()=>R()-.5).slice(0,ri(4,6)),line:pick(LG),rate:ri(20,80)}};
+U.forEach((u,i)=>u.bv=i%12);
+const BL=[['Lancer','Pause','Reprendre','Relancer'],['Installer','Pause','Reprendre','Réinstaller'],['▶','❚❚','▶','↻'],['','','',''],['Démarrer','Pause','Reprendre','Recommencer'],['EXÉCUTER','PAUSE','REPRENDRE','RELANCER'],['Mettre à jour →','Suspendre','Reprendre →','Relancer ↻'],['⬇','❚❚','▶','↻'],['Appliquer','Pause','Reprendre','Réappliquer'],['$ lancer','$ pause','$ reprendre','$ relancer'],['Télécharger','Pause','Reprendre','Recommencer'],['Go','Stop','Go','↻']];
+const AL=['Lancer','Mettre en pause','Reprendre','Relancer'];
+const ST={idle:0,run:1,paused:2,done:3};
+const setB=(el,st)=>{const b=el.querySelector('.go'),i=ST[st];b.textContent=BL[+b.dataset.v][i];b.setAttribute('aria-label',AL[i]);b.title=AL[i]};
 const S={},runs={};
 const mos=document.getElementById('mos');
 const fresh=u=>{const [a,b]=u.sz;S[u.id]={size:a+R()*(b-a),state:'idle'}};
-const tileH=u=>`<article class="tile ${u.z}" id="t-${u.id}" data-s="idle" style="--bg:${u.th[0]};--fg:${u.th[1]};--ac:${u.th[2]};--ff:${u.ff};--r:${u.r}px"><header><div><h3>${u.n}</h3><p class="m"></p></div><button class="go" data-id="${u.id}">Lancer</button></header><div class="viz"><div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div></div><div class="ft"><span class="sg1"></span><span class="pc1"></span></div><div class="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Terminé</b><span class="dt"></span></div></article>`;
+const tileH=u=>`<article class="tile ${u.z}" id="t-${u.id}" data-s="idle" style="--bg:${u.th[0]};--fg:${u.th[1]};--ac:${u.th[2]};--ff:${u.ff};--r:${u.r}px"><header><div><h3>${u.n}</h3><p class="m"></p></div><button class="go v${u.bv}" data-v="${u.bv}" data-id="${u.id}"></button></header><div class="viz"><div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div></div><div class="ft"><span class="sg1"></span><span class="pc1"></span></div><div class="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Terminé</b><span class="dt"></span></div></article>`;
 const T=id=>document.getElementById('t-'+id);
 const meta=u=>{T(u.id).querySelector('.m').textContent=`${u.d} · ${fB(S[u.id].size)}`};
-const add=list=>{list.forEach(fresh);mos.insertAdjacentHTML('beforeend',list.map(tileH).join(''));list.forEach(meta)};
+const add=list=>{list.forEach(fresh);mos.insertAdjacentHTML('beforeend',list.map(tileH).join(''));list.forEach(u=>{meta(u);setB(T(u.id),'idle')})};
 add(U);
 const pct=p=>Math.floor(p*100)+'\u202f%';
 const ov=document.getElementById('ov'),ovp=document.getElementById('ovp');
@@ -259,7 +290,7 @@ function start(u){
  s.state='run';el.dataset.s='run';el.classList.remove('paused');
  const h=el.querySelector('.viz');h.innerHTML=V[u.k].b(u,r);r.h=h;r.sg=el.querySelector('.sg1');r.pc=el.querySelector('.pc1');
  r.sg.textContent=u.ph[0]+'…';r.pc.textContent='Calcul du temps…';
- el.querySelector('.go').textContent='Pause';hero();
+ setB(el,'run');hero();
 }
 function tick(r,dt,rd,act){
  if(r.paused)return;
@@ -276,7 +307,7 @@ function tick(r,dt,rd,act){
 function finish(r){
  const u=r.u;S[u.id].state='done';r.el.dataset.s='done';
  r.el.querySelector('.dt').textContent=`Durée : ${fT(r.real)}`;
- r.el.querySelector('.go').textContent='Relancer';
+ setB(r.el,'done');
  if(ov.dataset.id===u.id)ov.classList.remove('on');
  delete runs[u.id];hero();
 }
@@ -288,18 +319,19 @@ mos.addEventListener('click',e=>{
  const fs=e.target.closest('[data-fs]');if(fs){const u=U.find(x=>x.id===fs.dataset.fs);ov.dataset.id=u.id;ov.style.background=u.th[0];ov.style.color=u.th[1];ov.classList.add('on');return}
  const b=e.target.closest('.go');if(!b)return;
  const u=U.find(x=>x.id===b.dataset.id),r=runs[u.id];
- if(r){r.paused=!r.paused;b.textContent=r.paused?'Reprendre':'Pause';r.el.classList.toggle('paused',r.paused);if(r.paused)r.sg.textContent='Suspendu';hero();return}
+ if(r){r.paused=!r.paused;setB(r.el,r.paused?'paused':'run');r.el.classList.toggle('paused',r.paused);if(r.paused)r.sg.textContent='Suspendu';hero();return}
  if(S[u.id].state==='done'){fresh(u);meta(u)}
  start(u);
 });
-const ht=document.getElementById('ht'),hs=document.getElementById('hs'),allB=document.getElementById('all');
+const ht=document.getElementById('ht'),hs=document.getElementById('hs'),allB=document.getElementById('all'),stopB=document.getElementById('stop'),dc=document.getElementById('dc');
 function hero(){
  const rs=Object.values(runs),act=rs.filter(r=>!r.paused).length,idle=U.filter(u=>S[u.id].state==='idle').length,done=U.filter(u=>S[u.id].state==='done').length;
- allB.disabled=!idle;
+ allB.disabled=!idle;stopB.disabled=!rs.length;dc.textContent=rs.length?`${rs.length} en cours`:`${idle} disponibles`;
  if(rs.length){ht.textContent=`${rs.length} opération${rs.length>1?'s':''} en cours`;hs.textContent=act>1?`Ressources partagées entre ${act} opérations : chacune avance ${act} fois moins vite`:act?'Toutes les ressources sont consacrées à cette opération':'Tout est en pause';return}
  ht.textContent=done&&!idle?'Vous êtes à jour':'Centre de mises à jour';
  hs.textContent=idle?`${idle} opération${idle>1?'s':''} disponible${idle>1?'s':''}`:'Toutes les opérations sont terminées';
 }
+stopB.onclick=()=>{Object.values(runs).forEach(r=>{const u=r.u,el=r.el;delete runs[u.id];S[u.id].state='idle';el.dataset.s='idle';el.classList.remove('paused');el.querySelector('.viz').innerHTML=`<div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div>`;setB(el,'idle')});ov.classList.remove('on');hero()};
 allB.onclick=()=>U.forEach(u=>{if(S[u.id].state==='idle')start(u)});
 const sg=document.getElementById('sg');let pref='auto';
 try{pref=localStorage.getItem('upd-os')||'auto'}catch(e){}

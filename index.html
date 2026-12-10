@@ -78,7 +78,10 @@ svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;str
 .ft{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-variant-numeric:tabular-nums;opacity:.85}
 .ft span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ft span:last-child{flex:none}
-.tile[data-s=idle] .ft{visibility:hidden}
+.tile[data-s=idle] .ft{opacity:.6}
+.tile[data-s=idle] .fsb{visibility:hidden}
+.tile[data-s=idle] *{animation-play-state:paused!important}
+.tile[data-s=idle] .lane i{animation:none;opacity:.35}.tile[data-s=idle] .lane i:nth-child(2){transform:translateX(calc(var(--lw,200px)/2 - 11px))}.tile[data-s=idle] .lane i:nth-child(3){transform:translateX(calc(var(--lw,200px) - 22px))}
 .done{position:absolute;inset:0;display:none;place-items:center;align-content:center;gap:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);text-align:center}
 .done svg{width:46px;height:46px;color:var(--ac);stroke-width:2.4}
 .tile[data-s=done] .done{display:grid}
@@ -269,8 +272,7 @@ const btn=u=>`<button class="go v${u.bv}" data-v="${u.bv}" data-id="${u.id}"></b
 const tileH=u=>`<article class="tile ${u.z} p${u.bp}" id="t-${u.id}" data-s="idle" style="--bg:${u.th[0]};--fg:${u.th[1]};--ac:${u.th[2]};--ff:${u.ff};--r:${u.r}px">${u.bp==='hr'?'':btn(u)}<header><div><h3>${u.n}</h3><p class="m"></p></div>${u.bp==='hr'?btn(u):''}</header><div class="viz"><div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div></div><div class="ft"><span class="sg1"></span><span class="pc1"></span></div><div class="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Terminé</b><span class="dt"></span></div></article>`;
 const T=id=>document.getElementById('t-'+id);
 const meta=u=>{T(u.id).querySelector('.m').textContent=`${u.d} · ${fB(S[u.id].size)}`};
-const add=list=>{list.forEach(fresh);mos.insertAdjacentHTML('beforeend',list.map(tileH).join(''));list.forEach(u=>{meta(u);setB(T(u.id),'idle')})};
-add(U);
+const add=list=>{list.forEach(fresh);mos.insertAdjacentHTML('beforeend',list.map(tileH).join(''));list.forEach(u=>{meta(u);setB(T(u.id),'idle');idle(u)})};
 const pct=p=>Math.floor(p*100)+'\u202f%';
 const ov=document.getElementById('ov'),ovp=document.getElementById('ovp');
 const V={
@@ -293,14 +295,19 @@ const V={
 };
 const plan=()=>{const n=ri(4,9),t=[0,...Array.from({length:n},R).sort(),1],q=[0,...Array.from({length:n},R).sort(),1];for(let i=2;i<=n;i++)if(R()<.3)q[i]=q[i-1];return {t,q}};
 const at=(pl,f)=>{const {t,q}=pl;let i=1;while(i<t.length-1&&f>t[i])i++;const d=t[i]-t[i-1]||1;return q[i-1]+(q[i]-q[i-1])*Math.min(1,Math.max(0,(f-t[i-1])/d))};
+const mkR=u=>{const D=3+117*R()**1.7;return {u,el:T(u.id),D,main:D,t:0,real:0,pl:plan(),paused:false,phi:0,eta:0,spd:0,pb:0,size:S[u.id].size,dt:.1,act:1,sm:[],
+  n:ri(20000,900000),items:[...(u.id==='drv'?DRV:COMPS)].sort(()=>R()-.5).slice(0,ri(3,6)),apps:[...APPS].sort(()=>R()-.5).slice(0,5),
+  files:Array.from({length:ri(6,9)},()=>pick(FILES)),cells:Array.from({length:180},()=>{const x=R();return x<.5?'u':x<.72?'f':''})}};
+const IDLE={term:h=>{h.firstChild.innerHTML='<div><b>$</b> _</div>'},hex:h=>{const n=Math.max(1,Math.floor(h.clientHeight/16.5));h.firstChild.innerHTML=Array.from({length:n},(_,i)=>`<div><b>${(i*16).toString(16).padStart(8,'0').toUpperCase()}</b> ${'-- '.repeat(8)}</div>`).join('')},
+ eq:h=>{h.querySelectorAll('.eq i').forEach(e=>e.style.height='4%');h.querySelector('.eqt').textContent='En attente'},radar:h=>{h.querySelector('.cf').textContent='En attente'},chart:h=>{h.querySelector('.cv span').textContent='0 o/s'},
+ steps:h=>{h.querySelectorAll('.sts li').forEach(e=>e.className='')},grid:(h,r)=>{V.grid.u(h,0,r);const c=h.querySelector('.grid .c');if(c)c.className=r.cells[0]},retro:(h,r)=>{V.retro.u(h,0,r);h.querySelector('.cu').textContent='Prêt pour l\'installation de '+r.items.length+' composants'},big:(h,r)=>{V.big.u(h,0,r);h.querySelector('.hs').textContent='En attente'}};
+const idle=u=>{const el=T(u.id),r=S[u.id].pre=mkR(u),h=el.querySelector('.viz');h.innerHTML=V[u.k].b(u,r);
+ if(IDLE[u.k])IDLE[u.k](h,r);else V[u.k].u(h,0,r);el.querySelector('.sg1').textContent='Prêt à démarrer';el.querySelector('.pc1').textContent='0\u202f%'};
 function start(u){
  if(runs[u.id])return;
- const s=S[u.id],el=T(u.id),D=3+117*R()**1.7;
- const r=runs[u.id]={u,el,D,main:D,t:0,real:0,pl:plan(),paused:false,phi:0,eta:0,spd:0,pb:0,size:s.size,dt:.1,act:1,sm:[],
-  n:ri(20000,900000),items:[...(u.id==='drv'?DRV:COMPS)].sort(()=>R()-.5).slice(0,ri(3,6)),apps:[...APPS].sort(()=>R()-.5).slice(0,5),
-  files:Array.from({length:ri(6,9)},()=>pick(FILES)),cells:Array.from({length:180},()=>{const x=R();return x<.5?'u':x<.72?'f':''})};
+ const s=S[u.id],el=T(u.id),r=runs[u.id]=s.pre||mkR(u);s.pre=null;r.el=el;
  s.state='run';el.dataset.s='run';el.classList.remove('paused');
- const h=el.querySelector('.viz');h.innerHTML=V[u.k].b(u,r);r.h=h;r.sg=el.querySelector('.sg1');r.pc=el.querySelector('.pc1');
+ const h=el.querySelector('.viz');if(r.h!==h){h.innerHTML=V[u.k].b(u,r);r.h=h}r.sg=el.querySelector('.sg1');r.pc=el.querySelector('.pc1');
  r.sg.textContent=u.ph[0]+'…';r.pc.textContent='Calcul du temps…';
  setB(el,'run');hero();
 }
@@ -323,6 +330,7 @@ function finish(r){
  if(ov.dataset.id===u.id)ov.classList.remove('on');
  delete runs[u.id];hero();
 }
+add(U);
 let last=performance.now();
 setInterval(()=>{const n=performance.now(),dt=Math.min(.5,(n-last)/1000);last=n;const rs=Object.values(runs),act=Math.max(1,rs.filter(r=>!r.paused).length);rs.forEach(r=>tick(r,dt/act,dt,act))},100);
 document.getElementById('ovx').onclick=()=>ov.classList.remove('on');
@@ -332,7 +340,7 @@ mos.addEventListener('click',e=>{
  const b=e.target.closest('.go');if(!b)return;
  const u=U.find(x=>x.id===b.dataset.id),r=runs[u.id];
  if(r){r.paused=!r.paused;setB(r.el,r.paused?'paused':'run');r.el.classList.toggle('paused',r.paused);if(r.paused)r.sg.textContent='Suspendu';hero();return}
- if(S[u.id].state==='done'){fresh(u);meta(u)}
+ if(S[u.id].state==='done'){fresh(u);meta(u);idle(u)}
  start(u);
 });
 const ht=document.getElementById('ht'),hs=document.getElementById('hs'),allB=document.getElementById('all'),stopB=document.getElementById('stop'),dc=document.getElementById('dc');
@@ -343,7 +351,7 @@ function hero(){
  ht.textContent=done&&!idle?'Vous êtes à jour':'Centre de mises à jour';
  hs.textContent=idle?`${idle} opération${idle>1?'s':''} disponible${idle>1?'s':''}`:'Toutes les opérations sont terminées';
 }
-stopB.onclick=()=>{Object.values(runs).forEach(r=>{const u=r.u,el=r.el;delete runs[u.id];S[u.id].state='idle';el.dataset.s='idle';el.classList.remove('paused');el.querySelector('.viz').innerHTML=`<div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div>`;setB(el,'idle')});ov.classList.remove('on');hero()};
+stopB.onclick=()=>{Object.values(runs).forEach(r=>{const u=r.u,el=r.el;delete runs[u.id];S[u.id].state='idle';el.dataset.s='idle';el.classList.remove('paused');setB(el,'idle');idle(u)});ov.classList.remove('on');hero()};
 allB.onclick=()=>U.forEach(u=>{if(S[u.id].state==='idle')start(u)});
 const sg=document.getElementById('sg');let pref='auto';
 try{pref=localStorage.getItem('upd-os')||'auto'}catch(e){}

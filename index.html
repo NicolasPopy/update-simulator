@@ -37,6 +37,15 @@ body.and .pill{border-radius:22px;background:light-dark(#0b57d0,#a8c7fa);color:l
 .tile .m{margin:2px 0 0;font-size:12px;opacity:.72}
 .go{font:600 13px/1 system-ui,sans-serif;min-height:36px;padding:0 14px;border:0;background:transparent;color:var(--fg);cursor:pointer;white-space:nowrap;flex:none;transition:transform .1s,box-shadow .15s}
 .go:active{transform:scale(.96)}
+.go{position:relative;z-index:2}
+.tile>header{order:1}.tile>.viz{order:3}.tile>.ft{order:5}
+.tile>.go{margin:4px 0}
+.ptl>.go,.ptc>.go{order:0;margin:0 0 8px}.ptl>.go{align-self:flex-start}.ptc>.go{align-self:center}
+.pml>.go,.pmc>.go,.pmr>.go{order:2;margin:8px 0 0}.pml>.go{align-self:flex-start}.pmc>.go{align-self:center}.pmr>.go{align-self:flex-end}
+.pbl>.go,.pbr>.go,.pbf>.go{order:6;margin:8px 0 0}.pbl>.go{align-self:flex-start}.pbr>.go{align-self:flex-end}.pbf>.go{align-self:stretch}
+.pcc>.go{order:6;align-self:center;margin:8px 0 0}
+.pcc[data-s=idle]>.go{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%) scale(1.15);margin:0}
+.pcc[data-s=idle] .ph{opacity:.08}
 .go:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .v0{border-radius:999px;background:var(--ac);color:var(--bg)}
 .tile:not([data-s=idle]) .v0{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px currentColor}
@@ -245,8 +254,9 @@ const DSC=[()=>`Version ${ri(1,24)}.${ri(0,9)}.${ri(0,99)}`,()=>`Lot n° ${ri(10
 let gid=0;
 const gen=()=>{const k=pick(Object.keys(KD)),d=KD[k],th=pick(PAL);
  return {id:'g'+(++gid),n:pick(d.n),d:pick(DSC)(),z:pick(d.z),ic:d.ic,k,th,ff:pick(FF),r:pick([0,4,8,12,18,24,30]),sz:d.sz,
-  bv:ri(0,11),ph:d.ph||[...STP].sort(()=>R()-.5).slice(0,ri(4,6)),line:pick(LG),rate:ri(20,80)}};
-U.forEach((u,i)=>u.bv=i%12);
+  bv:ri(0,11),bp:pick(BP),ph:d.ph||[...STP].sort(()=>R()-.5).slice(0,ri(4,6)),line:pick(LG),rate:ri(20,80)}};
+const BP=['hr','bl','tl','mc','br','cc','pf','ml','tc','mr','bf'].map(x=>x==='pf'?'bf':x);
+U.forEach((u,i)=>{u.bv=i%12;u.bp=BP[(i*7)%BP.length]});
 const BL=[['Lancer','Pause','Reprendre','Relancer'],['Installer','Pause','Reprendre','Réinstaller'],['▶','❚❚','▶','↻'],['','','',''],['Démarrer','Pause','Reprendre','Recommencer'],['EXÉCUTER','PAUSE','REPRENDRE','RELANCER'],['Mettre à jour →','Suspendre','Reprendre →','Relancer ↻'],['⬇','❚❚','▶','↻'],['Appliquer','Pause','Reprendre','Réappliquer'],['$ lancer','$ pause','$ reprendre','$ relancer'],['Télécharger','Pause','Reprendre','Recommencer'],['Go','Stop','Go','↻']];
 const AL=['Lancer','Mettre en pause','Reprendre','Relancer'];
 const ST={idle:0,run:1,paused:2,done:3};
@@ -254,7 +264,8 @@ const setB=(el,st)=>{const b=el.querySelector('.go'),i=ST[st];b.textContent=BL[+
 const S={},runs={};
 const mos=document.getElementById('mos');
 const fresh=u=>{const [a,b]=u.sz;S[u.id]={size:a+R()*(b-a),state:'idle'}};
-const tileH=u=>`<article class="tile ${u.z}" id="t-${u.id}" data-s="idle" style="--bg:${u.th[0]};--fg:${u.th[1]};--ac:${u.th[2]};--ff:${u.ff};--r:${u.r}px"><header><div><h3>${u.n}</h3><p class="m"></p></div><button class="go v${u.bv}" data-v="${u.bv}" data-id="${u.id}"></button></header><div class="viz"><div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div></div><div class="ft"><span class="sg1"></span><span class="pc1"></span></div><div class="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Terminé</b><span class="dt"></span></div></article>`;
+const btn=u=>`<button class="go v${u.bv}" data-v="${u.bv}" data-id="${u.id}"></button>`;
+const tileH=u=>`<article class="tile ${u.z} p${u.bp}" id="t-${u.id}" data-s="idle" style="--bg:${u.th[0]};--fg:${u.th[1]};--ac:${u.th[2]};--ff:${u.ff};--r:${u.r}px">${u.bp==='hr'?'':btn(u)}<header><div><h3>${u.n}</h3><p class="m"></p></div>${u.bp==='hr'?btn(u):''}</header><div class="viz"><div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div></div><div class="ft"><span class="sg1"></span><span class="pc1"></span></div><div class="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Terminé</b><span class="dt"></span></div></article>`;
 const T=id=>document.getElementById('t-'+id);
 const meta=u=>{T(u.id).querySelector('.m').textContent=`${u.d} · ${fB(S[u.id].size)}`};
 const add=list=>{list.forEach(fresh);mos.insertAdjacentHTML('beforeend',list.map(tileH).join(''));list.forEach(u=>{meta(u);setB(T(u.id),'idle')})};

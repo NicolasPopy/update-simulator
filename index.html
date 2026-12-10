@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centre de mises à jour</title>
+<meta name="claude:search" content="Simulateur de mises à jour en mosaïque : chaque tuile lance une fausse mise à jour avec son propre univers visuel (terminal vert, écran bleu, fenêtre rétro grise, jauge de débit, radar antivirus, cercle de liquide, camembert, grille de défragmentation, égaliseur, gros compteur). Durées aléatoires, vitesse partagée entre les opérations. Aucune modification réelle n'est faite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Space+Mono&family=Bebas+Neue&family=Orbitron:wght@500;800&family=Playfair+Display:wght@700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sérieux et technique, mais chaque opération a son propre matériel.
+   IDEA: un mur d'écrans de supervision, chaque écran venant d'un appareil différent.
+   PICTURE: la mosaïque elle-même ; chaque tuile est une visualisation vivante.
+   COLOUR and TYPE: une palette et une police par tuile ; cadre Windows 11 ou Material selon l'appareil.
+   LAYOUT: grille dense de tuiles de tailles variées ; une colonne sur téléphone. */
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:light-dark(#e4e8ee,#141414);color:light-dark(#1a1a1a,#f2f2f2);overflow-x:clip;min-height:100vh}
+body.and{font-family:Roboto,system-ui,sans-serif;background:light-dark(#f3f5fb,#101216)}
+.shell{max-width:1280px;margin:0 auto;padding:0 20px 28px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 4px 18px}
+.top h1{margin:0;font-size:26px;font-weight:600;line-height:1.1}
+body.and .top h1{font-size:30px;font-weight:400}
+.top p{margin:2px 0 0;opacity:.7}
+.top .sp{flex:1}
+.pill{font:inherit;min-height:40px;padding:8px 20px;border-radius:6px;border:0;background:light-dark(#005fb8,#60cdff);color:light-dark(#fff,#000);cursor:pointer;font-weight:500}
+body.and .pill{border-radius:22px;background:light-dark(#0b57d0,#a8c7fa);color:light-dark(#fff,#062e6f)}
+.pill:disabled{opacity:.5}
+.mos{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:220px;grid-auto-flow:dense;gap:12px}
+.w{grid-column:span 2}.t{grid-row:span 2}
+@media(max-width:620px){.shell{padding:0 10px 20px}.mos{grid-template-columns:1fr;grid-auto-rows:auto}.w{grid-column:auto}.t{grid-row:auto}.tile{min-height:240px}.t .viz{min-height:260px}}
+.tile{position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border-radius:var(--r,10px);padding:14px 16px;overflow:hidden;font-family:var(--ff,inherit);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.tile header{display:flex;gap:10px;align-items:flex-start}
+.tile header div{flex:1}
+.tile h3{margin:0;font-size:15px;line-height:1.2;font-weight:700}
+.tile .m{margin:2px 0 0;font-size:12px;opacity:.72}
+.go{font:600 13px/1 system-ui,sans-serif;min-height:34px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:var(--fg);cursor:pointer;white-space:nowrap;flex:none}
+.go:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tile[data-s=idle] .go{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.viz{flex:1;min-height:0;position:relative;overflow:hidden;margin:10px 0 6px;display:flex;flex-direction:column;justify-content:center}
+.ph{display:grid;place-items:center;height:100%;opacity:.18}.ph svg{width:72px;height:72px;stroke-width:1.2}
+svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.ft{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-variant-numeric:tabular-nums;opacity:.85}
+.ft span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft span:last-child{flex:none}
+.tile[data-s=idle] .ft{visibility:hidden}
+.done{position:absolute;inset:0;display:none;place-items:center;align-content:center;gap:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);text-align:center}
+.done svg{width:46px;height:46px;color:var(--ac);stroke-width:2.4}
+.tile[data-s=done] .done{display:grid}
+.tile[data-s=done] header{position:relative;z-index:1}
+.term{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:11.5px/1.32 "Space Mono",monospace;text-shadow:0 0 6px color-mix(in srgb,var(--ac) 60%,transparent)}
+.term div{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.term b{color:var(--ac);font-weight:400}
+.bs{display:grid;place-items:center;text-align:center;gap:6px;font-family:"Segoe UI Light","Segoe UI",system-ui;font-weight:300}
+.dots{width:46px;height:46px;position:relative}
+.dots i{position:absolute;inset:0;animation:orb 2.6s cubic-bezier(.5,.15,.5,.85) infinite}
+.dots i::before{content:"";position:absolute;left:50%;top:0;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:currentColor}
+.dots i:nth-child(2){animation-delay:.14s}.dots i:nth-child(3){animation-delay:.28s}.dots i:nth-child(4){animation-delay:.42s}.dots i:nth-child(5){animation-delay:.56s}
+.bs b{font-size:26px;font-weight:300}.bs p{margin:0;font-size:13px}
+.fsb{font:12px system-ui;background:transparent;color:inherit;border:1px solid currentColor;border-radius:4px;padding:6px 12px;cursor:pointer;opacity:.85;min-height:32px}
+#ov{position:fixed;inset:0;z-index:9;background:#0063b1;color:#fff;display:none;place-items:center;align-content:center;gap:18px;text-align:center;font-family:"Segoe UI Light","Segoe UI",system-ui;font-weight:300}
+#ov.on{display:grid}#ov .dots{width:70px;height:70px}#ov .dots i::before{width:8px;height:8px}
+#ov h2{margin:0;font-size:clamp(22px,4vw,34px);font-weight:300}#ov p{margin:0;font-size:clamp(15px,2vw,19px)}
+#ov button{position:absolute;right:20px;bottom:20px}
+.pie{display:flex;align-items:center;gap:18px}
+.pc{width:min(120px,30vw);aspect-ratio:1;border-radius:50%;flex:none;box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--fg) 8%,transparent)}
+.pl{font-size:13px;line-height:1.7}.pl b{display:block;font:700 30px/1 "Playfair Display",serif;color:var(--ac)}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;margin-bottom:6px}.lgd i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10px,1fr));gap:2px;overflow:hidden}
+.grid i{aspect-ratio:1;background:#2b335c}
+.u{background:#4a8cff!important}.f{background:#ff4d5e!important}.k{background:#3ddc84!important}.c{background:#ffd400!important}
+.xf{display:flex;align-items:center;gap:8px}.fd{text-align:center;font-size:11px;font-weight:700}.fd svg{width:40px;height:40px;display:block;stroke-width:1.4}
+.lane{flex:1;height:44px;position:relative;border-bottom:2px dashed currentColor;opacity:.9}
+.lane i{position:absolute;top:6px;left:0;width:22px;height:28px;background:var(--fg);clip-path:polygon(0 0,70% 0,100% 25%,100% 100%,0 100%);animation:fly 1.6s linear infinite}
+.lane i:nth-child(2){animation-delay:.53s}.lane i:nth-child(3){animation-delay:1.06s}
+.paused .lane i,.paused .dots i,.paused .sw,.paused .wv{animation-play-state:paused}
+.by{margin-top:10px;font:400 24px/1 "Archivo Black",sans-serif;letter-spacing:-.5px}.by small{display:block;font:600 12px system-ui;margin-top:4px}
+.w95{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:2px;font:12px Tahoma,"MS Sans Serif",Verdana,sans-serif;color:#000}
+.w95 .tt{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:700;padding:3px 6px}
+.w95 p{margin:10px 8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;margin:0 8px 10px;padding:3px;border:2px solid;border-color:#808080 #fff #fff #808080;background:#fff}
+.seg i{height:16px}.seg i.on{background:#000080}
+.gg{display:grid;place-items:center}.gg svg{width:min(230px,100%);overflow:visible}
+.gg .tr{stroke:color-mix(in srgb,var(--fg) 15%,transparent);stroke-width:14}.gg .fg{stroke:var(--ac);stroke-width:14;stroke-linecap:butt;transition:stroke-dashoffset .3s}
+.gg .nd{stroke:var(--fg);stroke-width:3;transition:transform .3s;transform-origin:100px 100px}
+.gg .rd2{font:700 26px Orbitron,sans-serif;color:var(--ac);text-align:center;margin-top:14px}.gg .rd3{font-size:12px;text-align:center;opacity:.8;margin-top:4px}
+.gg text{fill:var(--fg);stroke:none;font-family:Orbitron,sans-serif}
+.hx{font:11px/1.45 "Space Mono",monospace;overflow:hidden;position:absolute;inset:0}.hx div{white-space:nowrap}.hx b{color:var(--ac);font-weight:400}
+.apps{display:grid;gap:9px}.ap{display:flex;align-items:center;gap:12px;font-size:14px}
+.ap .ai{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 17px Roboto,sans-serif;flex:none}
+.ap span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ap em{font-style:normal;font-size:12px;opacity:.7;font-variant-numeric:tabular-nums}
+.ap .rg{width:28px;height:28px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 9px,#000 10px);mask:radial-gradient(circle,transparent 9px,#000 10px)}
+.ch{position:relative;flex:1;min-height:80px;border-bottom:1px solid currentColor;background:repeating-linear-gradient(to top,transparent 0 24px,color-mix(in srgb,var(--fg) 12%,transparent) 24px 25px)}
+.ch svg{position:absolute;inset:0;width:100%;height:100%}.ch .ln{stroke:var(--ac);stroke-width:2;vector-effect:non-scaling-stroke}.ch .ar{fill:var(--ac);opacity:.18;stroke:none}
+.cv{font:700 26px/1 Roboto,sans-serif;color:var(--ac);margin-bottom:6px}.cv small{font-size:12px;color:var(--fg);opacity:.7;margin-left:6px;font-weight:400}
+.lq{width:min(140px,60%);aspect-ratio:1;border-radius:50%;margin:0 auto;position:relative;overflow:hidden;border:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.wv{position:absolute;left:-50%;width:200%;height:200%;border-radius:42%;background:linear-gradient(var(--ac),color-mix(in srgb,var(--ac) 55%,#000));animation:spin 6s linear infinite;transition:top .3s}
+.lq b{position:absolute;inset:0;display:grid;place-items:center;font:700 28px Roboto,sans-serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.bg{font:400 clamp(80px,12vw,140px)/.85 "Bebas Neue",sans-serif;color:var(--ac);display:flex;align-items:baseline}.bg small{font-size:.4em;margin-left:6px}
+.hs{font:10.5px "Space Mono",monospace;opacity:.6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:8px}
+.rw{display:flex;align-items:center;gap:16px}
+.rd{width:min(140px,40vw);aspect-ratio:1;border-radius:50%;position:relative;flex:none;overflow:hidden;background:radial-gradient(circle,transparent 0 32%,color-mix(in srgb,var(--ac) 30%,transparent) 32.5% 33%,transparent 33.5% 65%,color-mix(in srgb,var(--ac) 30%,transparent) 65.5% 66%,transparent 66.5%);border:1.5px solid var(--ac)}
+.sw{position:absolute;inset:0;background:conic-gradient(from 0deg,color-mix(in srgb,var(--ac) 55%,transparent),transparent 60deg);animation:spin 2.2s linear infinite;border-radius:50%}
+.rd i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac);animation:fade 2.2s forwards}
+.rs{font:12px/1.7 "Space Mono",monospace;overflow:hidden}.rs b{display:block;font:700 22px Orbitron,sans-serif;color:var(--ac)}.rs span{white-space:nowrap}
+.eq{display:flex;align-items:flex-end;gap:3px;flex:1;min-height:80px}.eq i{flex:1;background:linear-gradient(to top,var(--ac),#ff7ad9);border-radius:3px 3px 0 0;transition:height .12s}
+.eqt{font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.sts{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.sts li{display:flex;align-items:center;gap:12px;font-size:15px;opacity:.5;counter-increment:s}
+.sts li::before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font-weight:700;flex:none;font-size:13px}
+.sts li.cur{opacity:1}.sts li.cur::before{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.sts li.ok{opacity:1}.sts li.ok::before{content:"✓";background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.fl div{height:58px;border-radius:6px;background:color-mix(in srgb,var(--fg) 10%,transparent);position:relative;overflow:hidden;font:600 9px system-ui;display:grid;place-items:end center;padding-bottom:4px}
+.fl div::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,0%);background:var(--ac);opacity:.85;transition:height .2s}
+.fl div span{position:relative}
+.more{display:flex;justify-content:center;align-items:center;gap:10px;padding:26px 0 6px;font-size:13px;opacity:.7}.more i{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:spin 1s linear infinite}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:20px;font-size:12px;opacity:.8}
+.sg{display:flex;border:1px solid currentColor;border-radius:999px;overflow:hidden}
+.sg button{font:inherit;min-height:36px;padding:4px 14px;border:0;background:transparent;color:inherit;cursor:pointer}
+.sg button[aria-pressed=true]{background:light-dark(#1a1a1a,#f2f2f2);color:light-dark(#fff,#000)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes orb{to{transform:rotate(720deg)}}
+@keyframes fly{0%{transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(calc(var(--lw,200px) - 22px));opacity:0}}
+@keyframes fade{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body class="win">
+<div class="shell">
+ <div class="top"><div><h1 id="ht">Centre de mises à jour</h1><p id="hs">Choisissez une opération à lancer</p></div><div class="sp"></div><button class="pill" id="all">Tout lancer</button></div>
+ <main class="mos" id="mos"></main>
+ <div class="more" id="more"><i></i>Recherche d'autres mises à jour…</div>
+ <div class="foot"><span>Simulation : aucune modification n'est apportée à l'appareil.</span><div class="sg" id="sg" role="group" aria-label="Apparence"><button data-o="auto">Automatique</button><button data-o="win">Windows</button><button data-o="and">Android</button></div></div>
+</div>
+<div id="ov"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><h2 id="ovp">Travail sur les mises à jour 0 %</h2><p>Ne pas éteindre l'appareil.</p><p>L'opération peut prendre un moment.</p><button class="fsb" id="ovx">Réduire</button></div>
+<script>
+{
+const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
+const hex=n=>Array.from({length:n},()=>'0123456789abcdef'[ri(0,15)]).join('');
+const nf=new Intl.NumberFormat('fr-FR'),N=x=>nf.format(Math.round(x));
+const fB=b=>{const u=['o','Ko','Mo','Go','To'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return (i?b.toFixed(b<10?2:1).replace('.',','):Math.round(b))+'\u00a0'+u[i]};
+const fT=s=>{s=Math.max(1,Math.round(s));const m=Math.floor(s/60),x=s%60;return m?`${m}\u00a0min ${String(x).padStart(2,'0')}\u00a0s`:`${x}\u00a0s`};
+const MB=1048576,GB=1073741824;
+const TB=['clients','commandes','factures','produits','stocks','utilisateurs','paiements','contrats','tarifs','adresses'];
+const COL=['date_maj','statut','reference','montant_ht','id_externe','pays','devise'];
+const FILES=['rapport_annuel.pdf','budget_2027.xlsx','compte_rendu.docx','photos_chantier.zip','presentation_T4.pptx','inventaire.csv','contrat.pdf','plan_etage.dwg','archives_2025.7z','export_compta.csv','formation.mp4','factures_nov.pdf'];
+const DIRS=['Documents','Bureau','Images','Projets','Comptabilité','Archives'];
+const DRV=['Contrôleur audio HD','Adaptateur Wi-Fi 6E','Contrôleur USB 3.2','Processeur graphique','Pavé tactile','Contrôleur NVMe','Module Bluetooth 5.3','Contrôleur Ethernet 2,5 GbE'];
+const APPS=[['Messagerie','#0f6cbd'],['Calendrier','#e8710a'],['Navigateur','#188038'],['Lecteur PDF','#d93025'],['Bureautique','#7b1fa2'],['Cartes','#00897b'],['Photos','#c2185b'],['Notes','#f9a825'],['Lecteur vidéo','#5e35b1'],['Client VPN','#37474f']];
+let os='win';
+const pth=f=>os==='and'?`/storage/emulated/0/${pick(DIRS)}/${f}`:`C:\\Users\\Public\\${pick(DIRS)}\\${f}`;
+const IC={
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ sys:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+ tr:'<path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/>',
+ chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+ net:'<path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/>',
+ app:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/>',
+ srv:'<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/>',
+ drop:'<path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/>',
+ hash:'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ cloud:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>',
+ cfg:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+ mem:'<rect x="3" y="7" width="18" height="10" rx="1"/><path d="M7 17v3M11 17v3M15 17v3"/>'
+};
+const folder='<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const U=[
+ {id:'db',n:'Base de données clients',d:'Migration du schéma et réindexation',z:'w',ic:'db',k:'term',th:['#07110a','#8ff5a2','#39ff6a'],ff:'"Space Mono",monospace',r:4,sz:[200*MB,900*MB],ph:['Sauvegarde des tables','Migration du schéma','Réindexation','Contrôle d\'intégrité'],
+  line:()=>{const t=pick(TB);return pick([`<b>mysql&gt;</b> ALTER TABLE ${t} ADD COLUMN ${pick(COL)} VARCHAR(${pick([32,64,128])});`,`<b>OK</b> ${N(ri(10,90000))} lignes modifiées (${(R()*2).toFixed(2)} s)`,`<b>INDEX</b> idx_${t}_${pick(COL)} reconstruit`,`<b>COPIE</b> ${t} → ${t}_bak ${N(ri(100,250000))} lignes`,`<b>CHECK</b> ${t} : OK`])},rate:30},
+ {id:'sys',n:'Mise à jour du système',d:'Correctifs cumulatifs de sécurité',z:'t',ic:'sys',k:'bsod',th:['#0063b1','#ffffff','#ffffff'],ff:'"Segoe UI",system-ui',r:2,sz:[300*MB,1.4*GB],ph:['Téléchargement','Installation','Configuration']},
+ {id:'enc',n:'Chiffrement du disque',d:'AES-256 · volume de données',z:'',ic:'lock',k:'pie',th:['#fff1dc','#3d2300','#ff7a00'],ff:'Georgia,serif',r:22,sz:[64*GB,1000*GB],ph:['Génération des clés','Chiffrement des secteurs','Enregistrement de la clé']},
+ {id:'dfg',n:'Défragmentation du disque',d:'Consolidation des fichiers fragmentés',z:'w',ic:'grid',k:'grid',th:['#121833','#e7eaff','#ffd400'],ff:'Verdana,sans-serif',r:6,sz:[64*GB,2000*GB],ph:['Analyse du volume','Consolidation','Mise à jour de la table des fichiers']},
+ {id:'tr',n:'Transfert d\'octets',d:'Copie vers le serveur de sauvegarde',z:'',ic:'tr',k:'xfer',th:['#ffdf3d','#231d00','#231d00'],ff:'"Archivo Black",sans-serif',r:0,sz:[300*MB,4*GB],ph:['Connexion','Transfert des octets','Vérification des sommes']},
+ {id:'drv',n:'Assistant d\'installation des pilotes',d:'Périphériques détectés',z:'w',ic:'chip',k:'retro',th:['#008080','#ffffff','#000080'],ff:'Tahoma,Verdana,sans-serif',r:0,sz:[20*MB,380*MB],ph:['Installation des pilotes','Redémarrage des services']},
+ {id:'net',n:'Mise à niveau du réseau',d:'Micrologiciel du routeur principal',z:'t',ic:'net',k:'gauge',th:['#1a0707','#ffdede','#ff3d3d'],ff:'Orbitron,sans-serif',r:14,sz:[20*MB,120*MB],ph:['Négociation','Téléchargement','Application']},
+ {id:'fw',n:'Micrologiciel du contrôleur',d:'Écriture de la mémoire flash',z:'t',ic:'mem',k:'hex',th:['#18001f','#ffc8ff','#ff4fd8'],ff:'"Space Mono",monospace',r:8,sz:[4*MB,64*MB],ph:['Vérification de l\'image','Écriture flash','Vérification']},
+ {id:'apps',n:'Applications',d:'Nouvelles versions disponibles',z:'t',ic:'app',k:'apps',th:['#ffffff','#1f1f1f','#1a73e8'],ff:'Roboto,sans-serif',r:28,sz:[150*MB,1.5*GB],ph:['Téléchargement et installation','Optimisation']},
+ {id:'rep',n:'Réplication du serveur',d:'Vers le centre de données secondaire',z:'w',ic:'srv',k:'chart',th:['#e3fff9','#00332d','#00a389'],ff:'Roboto,sans-serif',r:12,sz:[2*GB,40*GB],ph:['Ouverture du canal','Copie des journaux','Point de cohérence']},
+ {id:'cache',n:'Reconstruction du cache',d:'Miniatures et polices',z:'t',ic:'drop',k:'liquid',th:['#04122c','#cfe3ff','#2f8cff'],ff:'Roboto,sans-serif',r:30,sz:[100*MB,2*GB],ph:['Purge','Reconstruction','Compactage']},
+ {id:'fp',n:'Vérification des empreintes',d:'SHA-256 des fichiers système',z:'w',ic:'hash',k:'big',th:['#000000','#e8ff8a','#d4ff3a'],ff:'"Bebas Neue",sans-serif',r:0,sz:[10*GB,120*GB],ph:['Calcul des empreintes','Comparaison au catalogue']},
+ {id:'av',n:'Analyse antivirus',d:'Définitions mises à jour ce matin',z:'w',ic:'shield',k:'radar',th:['#03140b','#b7ffd8','#2bff88'],ff:'"Space Mono",monospace',r:16,sz:[20*GB,500*GB],ph:['Mémoire','Secteurs de démarrage','Fichiers']},
+ {id:'idx',n:'Indexation de la recherche',d:'Contenu des documents',z:'',ic:'search',k:'eq',th:['#2a0f5c','#efe6ff','#b88cff'],ff:'system-ui',r:18,sz:[40*MB,600*MB],ph:['Analyse des dossiers','Indexation','Optimisation']},
+ {id:'cfg',n:'Configuration du poste',d:'Paramètres de l\'entreprise',z:'t',ic:'cfg',k:'steps',th:['#f5efe6','#2b2118','#b5482a'],ff:'"Playfair Display",Georgia,serif',r:4,sz:[2*MB,40*MB],ph:['Profil utilisateur','Stratégies de sécurité','Imprimantes réseau','Certificats','Nettoyage']},
+ {id:'sync',n:'Synchronisation cloud',d:'Documents modifiés',z:'w',ic:'cloud',k:'files',th:['#e8f1ff','#0b2545','#4361ee'],ff:'Roboto,sans-serif',r:20,sz:[30*MB,900*MB],ph:['Analyse des modifications','Envoi','Finalisation']}
+];
+const COMPS=['Bibliothèques partagées','Module de licence','Codecs vidéo','Polices système','Pile réseau','Service d\'impression','Moteur de rendu','Dictionnaires','Composants .NET','Runtime Java','Gestionnaire de démarrage','Module de chiffrement'];
+const LG=[U[0].line,
+ ()=>pick([`<b>Obtenir :</b> ${pick(['libssl','libxml2','zlib','libpng','openssh','curl','python3','tzdata','ca-certificates','libc6'])} ${ri(1,9)}.${ri(0,40)}.${ri(0,9)} [${N(ri(20,4000))} ko]`,`<b>Dépaquetage</b> ${pick(['libssl','zlib','curl','tzdata','libc6','openssl'])}…`,`<b>Paramétrage</b> ${pick(['systemd','udev','dbus','cron','rsyslog'])}…`]),
+ ()=>`<b>[CC]</b> ${pick(['drivers','net','fs','crypto','sound','kernel','mm'])}/${pick(['core','main','init','dev','sched','buffer','queue'])}_${hex(3)}.o`,
+ ()=>`<b>RX</b> ${ri(10,223)}.${ri(0,255)}.${ri(0,255)}.${ri(1,254)}:${ri(1024,65535)} → ${pick(['443','22','993','8080','5432'])}  ${N(ri(64,1500))} o  seq=${hex(8)}`,
+ ()=>`<b>${new Date().toLocaleTimeString('fr-FR')}</b> ${pick(['INFO','INFO','INFO','DEBUG'])} ${pick(['worker','scheduler','sync','cache','auth'])}[${ri(100,9999)}] ${pick(['tâche terminée','lot traité','connexion fermée','verrou libéré','entrée validée'])} (${ri(1,900)} ms)`];
+const PAL=[['#0b1d26','#cfeefa','#00c2ff'],['#fff7e8','#3b2a12','#e0a100'],['#1b0b2e','#eadcff','#b06bff'],['#f0fff4','#123d22','#16a34a'],['#2b0a0a','#ffe0e0','#ff5a5a'],['#fffbf0','#2c2c2c','#ff6b35'],['#0d0d0d','#f5f5f5','#ff2e88'],['#e9f5ff','#0a2540','#635bff'],['#1f2a1a','#e6f5d8','#a3e635'],['#fdf2f8','#4a0d2e','#db2777'],['#102027','#e0f2f1','#26a69a'],['#fef9c3','#422006','#ca8a04'],['#ecfeff','#083344','#0891b2'],['#18181b','#fafafa','#f59e0b'],['#f5f3ff','#2e1065','#7c3aed'],['#3a0ca3','#f1eaff','#4cc9f0'],['#ffedd5','#431407','#ea580c'],['#052e16','#dcfce7','#4ade80'],['#ffffff','#111827','#ef4444'],['#1e1b4b','#e0e7ff','#f472b6'],['#c1121f','#fff0f0','#ffd166'],['#003049','#fdf0d5','#f77f00'],['#2d6a4f','#f1faee','#b7e4c7'],['#ff006e','#fff','#ffbe0b'],['#e0fbfc','#253237','#ee6c4d']];
+const FF=['"Space Mono",monospace','Roboto,sans-serif','"Playfair Display",Georgia,serif','Orbitron,sans-serif','"Archivo Black",sans-serif','Georgia,serif','Verdana,sans-serif','system-ui,sans-serif','Roboto,sans-serif','system-ui,sans-serif'];
+const KD={
+ term:{ic:'db',z:['w','w',''],sz:[50*MB,3*GB],ph:['Préparation','Traitement','Finalisation'],n:['Mise à jour des paquets','Compilation des modules du noyau','Migration de la base comptable','Purge des journaux système','Mise à jour du serveur de messagerie','Synchronisation de l\'annuaire','Reconstruction des index SQL','Import des écritures bancaires','Mise à jour du serveur web','Traitement de la file des tâches']},
+ bsod:{ic:'sys',z:['t'],sz:[200*MB,4*GB],ph:['Téléchargement','Installation','Configuration'],n:['Mise à jour des fonctionnalités','Installation du Service Pack','Mise à niveau du système','Restauration du point système','Application des stratégies de groupe','Préparation du redémarrage']},
+ pie:{ic:'lock',z:['',''],sz:[8*GB,2000*GB],ph:['Préparation','Traitement des secteurs','Finalisation'],n:['Chiffrement de la clé USB','Compression du volume','Allocation de l\'espace de stockage','Formatage de la partition','Chiffrement de la sauvegarde','Clonage du disque système']},
+ grid:{ic:'grid',z:['w'],sz:[32*GB,4000*GB],ph:['Analyse','Réorganisation','Mise à jour de la table'],n:['Défragmentation du volume D:','Optimisation du SSD','Analyse des secteurs défectueux','Réorganisation des blocs','Consolidation de l\'espace libre']},
+ xfer:{ic:'tr',z:['',''],sz:[100*MB,20*GB],ph:['Connexion','Transfert','Vérification'],n:['Transfert vers le NAS','Envoi des sauvegardes','Copie des archives','Téléversement des photos','Migration des boîtes mail','Transfert FTP du site web','Copie vers le disque externe']},
+ retro:{ic:'chip',z:['w'],sz:[10*MB,900*MB],ph:['Copie des fichiers','Enregistrement des composants'],n:['Assistant de mise à jour du BIOS','Installation des codecs','Assistant de migration','Installation de la suite bureautique','Mise à jour de l\'imprimante','Assistant de configuration réseau']},
+ gauge:{ic:'net',z:['t',''],sz:[20*MB,800*MB],ph:['Négociation','Téléchargement','Application'],n:['Mise à niveau de la fibre','Mise à jour du point d\'accès Wi-Fi','Mise à jour du commutateur','Optimisation de la connexion','Mise à jour du modem 5G','Mise à jour du pare-feu matériel']},
+ hex:{ic:'mem',z:['t'],sz:[1*MB,64*MB],ph:['Vérification de l\'image','Écriture','Vérification'],n:['Flash du BIOS','Micrologiciel du SSD','Micrologiciel de la carte réseau','Écriture de l\'EEPROM','Microcode du processeur','Micrologiciel de l\'écran']},
+ apps:{ic:'app',z:['t'],sz:[100*MB,3*GB],ph:['Téléchargement et installation','Optimisation'],n:['Mise à jour des applications','Mise à jour des extensions','Mise à jour des modules complémentaires','Mise à jour des jeux','Mise à jour des widgets']},
+ chart:{ic:'srv',z:['w'],sz:[1*GB,80*GB],ph:['Ouverture du canal','Copie','Validation'],n:['Réplication de la base','Sauvegarde incrémentielle','Synchronisation du miroir','Diffusion du contenu','Réplication des machines virtuelles','Copie vers le stockage distant']},
+ liquid:{ic:'drop',z:['','t'],sz:[50*MB,4*GB],ph:['Purge','Remplissage','Compactage'],n:['Remplissage du tampon','Calibration de la batterie','Préchargement des ressources','Régénération des miniatures','Reconstruction du cache des polices','Vidage de la file d\'attente']},
+ big:{ic:'hash',z:['w',''],sz:[1*GB,200*GB],ph:['Calcul','Comparaison'],n:['Contrôle d\'intégrité des archives','Comptage des fichiers','Vérification des certificats','Calcul des sommes de contrôle','Analyse des doublons']},
+ radar:{ic:'shield',z:['w',''],sz:[5*GB,800*GB],ph:['Mémoire','Démarrage','Fichiers'],n:['Recherche de logiciels espions','Analyse du réseau local','Détection des périphériques','Analyse des pièces jointes','Recherche de rootkits','Analyse rapide']},
+ eq:{ic:'search',z:['',''],sz:[20*MB,2*GB],ph:['Analyse','Indexation','Optimisation'],n:['Normalisation audio','Analyse de la bibliothèque musicale','Indexation des e-mails','Analyse des fréquences','Indexation des photos']},
+ steps:{ic:'cfg',z:['t'],sz:[1*MB,80*MB],ph:null,n:['Mise en conformité','Installation du profil d\'entreprise','Préparation de la migration','Restauration des paramètres','Enrôlement de l\'appareil']},
+ files:{ic:'cloud',z:['w'],sz:[20*MB,3*GB],ph:['Analyse','Envoi','Finalisation'],n:['Sauvegarde des documents','Export des factures','Archivage des courriels','Envoi des photos','Synchronisation du calendrier','Synchronisation des contacts']}
+};
+const STP=['Vérification des prérequis','Sauvegarde de la configuration','Application des paramètres','Installation des certificats','Configuration du réseau','Enregistrement de l\'appareil','Nettoyage','Contrôle final'];
+const DSC=[()=>`Version ${ri(1,24)}.${ri(0,9)}.${ri(0,99)}`,()=>`Lot n° ${ri(100,9999)}`,()=>`Priorité ${pick(['haute','normale','basse'])}`,()=>`Publié il y a ${ri(1,23)} h`,()=>`Réf. ${hex(6).toUpperCase()}`,()=>`Correctif ${ri(1,60)} sur ${ri(60,90)}`];
+let gid=0;
+const gen=()=>{const k=pick(Object.keys(KD)),d=KD[k],th=pick(PAL);
+ return {id:'g'+(++gid),n:pick(d.n),d:pick(DSC)(),z:pick(d.z),ic:d.ic,k,th,ff:pick(FF),r:pick([0,4,8,12,18,24,30]),sz:d.sz,
+  ph:d.ph||[...STP].sort(()=>R()-.5).slice(0,ri(4,6)),line:pick(LG),rate:ri(20,80)}};
+const S={},runs={};
+const mos=document.getElementById('mos');
+const fresh=u=>{const [a,b]=u.sz;S[u.id]={size:a+R()*(b-a),state:'idle'}};
+const tileH=u=>`<article class="tile ${u.z}" id="t-${u.id}" data-s="idle" style="--bg:${u.th[0]};--fg:${u.th[1]};--ac:${u.th[2]};--ff:${u.ff};--r:${u.r}px"><header><div><h3>${u.n}</h3><p class="m"></p></div><button class="go" data-id="${u.id}">Lancer</button></header><div class="viz"><div class="ph"><svg viewBox="0 0 24 24">${IC[u.ic]}</svg></div></div><div class="ft"><span class="sg1"></span><span class="pc1"></span></div><div class="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Terminé</b><span class="dt"></span></div></article>`;
+const T=id=>document.getElementById('t-'+id);
+const meta=u=>{T(u.id).querySelector('.m').textContent=`${u.d} · ${fB(S[u.id].size)}`};
+const add=list=>{list.forEach(fresh);mos.insertAdjacentHTML('beforeend',list.map(tileH).join(''));list.forEach(meta)};
+add(U);
+const pct=p=>Math.floor(p*100)+'\u202f%';
+const ov=document.getElementById('ov'),ovp=document.getElementById('ovp');
+const V={
+ term:{b:()=>`<div class="term"></div>`,u:(h,p,r)=>{const t=h.firstChild,n=Math.min(10,Math.round(r.u.rate*r.dt*(.3+R()*1.4)));for(let k=0;k<n;k++){const d=document.createElement('div');d.innerHTML=r.u.line();t.append(d)}while(t.children.length>16)t.firstChild.remove()}},
+ bsod:{b:u=>`<div class="bs"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><b>0\u202f%</b><p>Travail sur les mises à jour</p><p style="opacity:.8">Ne pas éteindre l'appareil.</p><button class="fsb" data-fs="${u.id}">Plein écran</button></div>`,u:(h,p,r)=>{h.querySelector('b').textContent=pct(p);if(ov.classList.contains('on')&&ov.dataset.id===r.u.id)ovp.textContent=`Travail sur les mises à jour ${pct(p)}`}},
+ pie:{b:()=>`<div class="pie"><div class="pc"></div><div class="pl"><b>0\u202f%</b><span class="a"></span><br><span class="z"></span></div></div>`,u:(h,p,r)=>{h.querySelector('.pc').style.background=`conic-gradient(var(--ac) ${p*360}deg,color-mix(in srgb,var(--fg) 12%,transparent) 0)`;h.querySelector('b').textContent=pct(p);h.querySelector('.a').textContent=`Chiffré : ${fB(p*r.size)}`;h.querySelector('.z').textContent=`Restant : ${fB((1-p)*r.size)}`}},
+ grid:{b:(u,r)=>`<div class="lgd"><span><i class="u"></i>Utilisé</span><span><i class="f"></i>Fragmenté</span><span><i class="k"></i>Consolidé</span><span><i class="c"></i>En cours</span></div><div class="grid">${r.cells.map(c=>`<i class="${c}"></i>`).join('')}</div>`,u:(h,p,r)=>{const cs=h.querySelector('.grid').children,n=cs.length,cur=Math.floor(p*n);for(let k=0;k<n;k++){const c=r.cells[k];cs[k].className=k===cur&&p<1?'c':k<cur&&c==='f'?'k':c}}},
+ xfer:{b:()=>`<div class="xf"><div class="fd">${folder}Poste</div><div class="lane"><i></i><i></i><i></i></div><div class="fd">${folder}Serveur</div></div><div class="by"><span>0 o</span><small></small></div>`,u:(h,p,r)=>{const l=h.querySelector('.lane');l.style.setProperty('--lw',l.clientWidth+'px');h.querySelector('.by span').textContent=fB(p*r.size);h.querySelector('.by small').textContent=`sur ${fB(r.size)} · ${fB(r.spd)}/s`}},
+ retro:{b:u=>`<div class="w95"><div class="tt">${u.n}</div><p class="cu"></p><div class="seg">${'<i></i>'.repeat(30)}</div></div>`,u:(h,p,r)=>{const n=r.items.length,k=Math.min(n-1,Math.floor(p*n));h.querySelector('.cu').textContent=`Copie des fichiers : ${r.items[k]} (${k+1}/${n})`;h.querySelectorAll('.seg i').forEach((e,i)=>e.classList.toggle('on',i<Math.floor(p*30)))}},
+ gauge:{b:()=>`<div class="gg"><svg viewBox="0 0 200 122"><path class="tr" d="M20 100a80 80 0 0 1 160 0"/><path class="fg" d="M20 100a80 80 0 0 1 160 0" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><line class="nd" x1="100" y1="100" x2="38" y2="100"/><circle cx="100" cy="100" r="6" fill="currentColor" stroke="none"/></svg><div class="rd2 sp">0</div><div class="rd3 pp"></div></div>`,u:(h,p,r)=>{const mx=r.size/r.main*2.2,f=Math.min(1,r.spd/mx*r.act);h.querySelector('.fg').setAttribute('stroke-dashoffset',100-f*100);h.querySelector('.nd').style.transform=`rotate(${f*180}deg)`;h.querySelector('.sp').textContent=(r.spd*8/1e6).toFixed(1).replace('.',',')+' Mb/s';h.querySelector('.pp').textContent=`${pct(p)} · ${fB(p*r.size)}`}},
+ hex:{b:()=>`<div class="hx"></div>`,u:(h,p,r)=>{const rows=Math.max(4,Math.floor(h.clientHeight/16)),base=Math.floor(p*r.size/16);let s='';for(let i=0;i<rows;i++)s+=`<div><b>${(base+i*16).toString(16).padStart(8,'0').toUpperCase()}</b> ${Array.from({length:8},()=>hex(2).toUpperCase()).join(' ')}</div>`;h.firstChild.innerHTML=s}},
+ apps:{b:(u,r)=>`<div class="apps">${r.apps.map(a=>`<div class="ap"><i class="ai" style="background:${a[1]}">${a[0][0]}</i><span>${a[0]}</span><em></em><div class="rg"></div></div>`).join('')}</div>`,u:(h,p,r)=>{h.querySelectorAll('.ap').forEach((e,i)=>{const a=r.apps[i],q=Math.max(0,Math.min(1,(p-.12*i)/.52));e.querySelector('.rg').style.background=`conic-gradient(${a[1]} ${q*360}deg,color-mix(in srgb,var(--fg) 12%,transparent) 0)`;e.querySelector('em').textContent=q>=1?'À jour':q>0?pct(q):'En attente'})}},
+ chart:{b:()=>`<div class="cv"><span>0</span><small>débit de réplication</small></div><div class="ch"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="ar"/><path class="ln"/></svg></div>`,u:(h,p,r)=>{const v=Math.max(0,r.spd*(.8+R()*.4));r.sm.push(v);if(r.sm.length>90)r.sm.shift();const mx=Math.max(...r.sm,1)*1.15,pts=r.sm.map((x,i)=>`${(i/89*100).toFixed(2)},${(40-x/mx*38).toFixed(2)}`),l='M'+pts.join('L');h.querySelector('.ln').setAttribute('d',l);h.querySelector('.ar').setAttribute('d',l+`L${((r.sm.length-1)/89*100).toFixed(2)},40L0,40Z`);h.querySelector('.cv span').textContent=fB(v)+'/s'}},
+ liquid:{b:()=>`<div class="lq"><div class="wv" style="top:100%"></div><b>0\u202f%</b></div>`,u:(h,p)=>{h.querySelector('.wv').style.top=(95-p*110)+'%';h.querySelector('b').textContent=pct(p)}},
+ big:{b:()=>`<div class="bg"><span>0</span><small>%</small></div><div class="hs"></div>`,u:(h,p,r)=>{h.querySelector('span').textContent=Math.floor(p*100);h.querySelector('.hs').textContent=`${N(p*r.n)} fichiers · ${hex(64)}`}},
+ radar:{b:()=>`<div class="rw"><div class="rd"><div class="sw"></div></div><div class="rs"><b>0</b>éléments analysés<br><span>0 menace détectée</span><br><span class="cf"></span></div></div>`,u:(h,p,r)=>{const rd=h.querySelector('.rd');if(R()<r.dt*2.5){const b=document.createElement('i'),a=R()*6.28,d=R()*42;b.style.left=`calc(50% + ${Math.cos(a)*d}% - 3px)`;b.style.top=`calc(50% + ${Math.sin(a)*d}% - 3px)`;rd.append(b);setTimeout(()=>b.remove(),2300)}h.querySelector('b').textContent=N(p*r.n);if(R()<.5)h.querySelector('.cf').textContent=pick(FILES)}},
+ eq:{b:()=>`<div class="eq">${'<i></i>'.repeat(20)}</div><div class="eqt"></div>`,u:(h,p,r)=>{h.querySelectorAll('.eq i').forEach(e=>e.style.height=(10+R()*90)+'%');if(R()<.4)h.querySelector('.eqt').textContent='Indexé : '+pth(pick(FILES))}},
+ steps:{b:u=>`<ol class="sts">${u.ph.map(x=>`<li>${x}</li>`).join('')}</ol>`,u:(h,p,r)=>{h.querySelectorAll('.sts li').forEach((e,k)=>e.className=k<r.phi||p>=1?'ok':k===r.phi?'cur':'')}},
+ files:{b:(u,r)=>`<div class="fl">${r.files.map(f=>`<div><span>${f.split('.').pop().toUpperCase()}</span></div>`).join('')}</div>`,u:(h,p,r)=>{const n=r.files.length;h.querySelectorAll('.fl div').forEach((e,i)=>e.style.setProperty('--h',Math.min(100,Math.max(0,(p*(n+2)-i)/2*100))+'%'))}}
+};
+const plan=()=>{const n=ri(4,9),t=[0,...Array.from({length:n},R).sort(),1],q=[0,...Array.from({length:n},R).sort(),1];for(let i=2;i<=n;i++)if(R()<.3)q[i]=q[i-1];return {t,q}};
+const at=(pl,f)=>{const {t,q}=pl;let i=1;while(i<t.length-1&&f>t[i])i++;const d=t[i]-t[i-1]||1;return q[i-1]+(q[i]-q[i-1])*Math.min(1,Math.max(0,(f-t[i-1])/d))};
+function start(u){
+ if(runs[u.id])return;
+ const s=S[u.id],el=T(u.id),D=3+117*R()**1.7;
+ const r=runs[u.id]={u,el,D,main:D,t:0,real:0,pl:plan(),paused:false,phi:0,eta:0,spd:0,pb:0,size:s.size,dt:.1,act:1,sm:[],
+  n:ri(20000,900000),items:[...(u.id==='drv'?DRV:COMPS)].sort(()=>R()-.5).slice(0,ri(3,6)),apps:[...APPS].sort(()=>R()-.5).slice(0,5),
+  files:Array.from({length:ri(6,9)},()=>pick(FILES)),cells:Array.from({length:180},()=>{const x=R();return x<.5?'u':x<.72?'f':''})};
+ s.state='run';el.dataset.s='run';el.classList.remove('paused');
+ const h=el.querySelector('.viz');h.innerHTML=V[u.k].b(u,r);r.h=h;r.sg=el.querySelector('.sg1');r.pc=el.querySelector('.pc1');
+ r.sg.textContent=u.ph[0]+'…';r.pc.textContent='Calcul du temps…';
+ el.querySelector('.go').textContent='Pause';hero();
+}
+function tick(r,dt,rd,act){
+ if(r.paused)return;
+ r.t+=dt;r.real+=rd;r.dt=rd;r.act=act;
+ const u=r.u,f=Math.min(1,r.t/r.main),p=at(r.pl,f),np=u.ph.length;
+ r.phi=Math.min(np-1,Math.floor(p*np));
+ const b=p*r.size;r.spd=r.spd*.85+((b-r.pb)/rd)*.15;r.pb=b;
+ V[u.k].u(r.h,p,r);
+ const est=p>.01?r.real*(1-p)/p:0;r.eta=r.eta?r.eta*.92+est*.08:est;
+ r.sg.textContent=u.ph[r.phi]+'…';
+ r.pc.textContent=(p<.04?'Calcul du temps…':`${fT(r.eta)} restant${r.eta>=1.5?'es':'e'}`)+' · '+pct(p);
+ if(f>=1)finish(r);
+}
+function finish(r){
+ const u=r.u;S[u.id].state='done';r.el.dataset.s='done';
+ r.el.querySelector('.dt').textContent=`Durée : ${fT(r.real)}`;
+ r.el.querySelector('.go').textContent='Relancer';
+ if(ov.dataset.id===u.id)ov.classList.remove('on');
+ delete runs[u.id];hero();
+}
+let last=performance.now();
+setInterval(()=>{const n=performance.now(),dt=Math.min(.5,(n-last)/1000);last=n;const rs=Object.values(runs),act=Math.max(1,rs.filter(r=>!r.paused).length);rs.forEach(r=>tick(r,dt/act,dt,act))},100);
+document.getElementById('ovx').onclick=()=>ov.classList.remove('on');
+addEventListener('keydown',e=>{if(e.key==='Escape')ov.classList.remove('on')});
+mos.addEventListener('click',e=>{
+ const fs=e.target.closest('[data-fs]');if(fs){const u=U.find(x=>x.id===fs.dataset.fs);ov.dataset.id=u.id;ov.style.background=u.th[0];ov.style.color=u.th[1];ov.classList.add('on');return}
+ const b=e.target.closest('.go');if(!b)return;
+ const u=U.find(x=>x.id===b.dataset.id),r=runs[u.id];
+ if(r){r.paused=!r.paused;b.textContent=r.paused?'Reprendre':'Pause';r.el.classList.toggle('paused',r.paused);if(r.paused)r.sg.textContent='Suspendu';hero();return}
+ if(S[u.id].state==='done'){fresh(u);meta(u)}
+ start(u);
+});
+const ht=document.getElementById('ht'),hs=document.getElementById('hs'),allB=document.getElementById('all');
+function hero(){
+ const rs=Object.values(runs),act=rs.filter(r=>!r.paused).length,idle=U.filter(u=>S[u.id].state==='idle').length,done=U.filter(u=>S[u.id].state==='done').length;
+ allB.disabled=!idle;
+ if(rs.length){ht.textContent=`${rs.length} opération${rs.length>1?'s':''} en cours`;hs.textContent=act>1?`Ressources partagées entre ${act} opérations : chacune avance ${act} fois moins vite`:act?'Toutes les ressources sont consacrées à cette opération':'Tout est en pause';return}
+ ht.textContent=done&&!idle?'Vous êtes à jour':'Centre de mises à jour';
+ hs.textContent=idle?`${idle} opération${idle>1?'s':''} disponible${idle>1?'s':''}`:'Toutes les opérations sont terminées';
+}
+allB.onclick=()=>U.forEach(u=>{if(S[u.id].state==='idle')start(u)});
+const sg=document.getElementById('sg');let pref='auto';
+try{pref=localStorage.getItem('upd-os')||'auto'}catch(e){}
+const auto=()=>/Android/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&innerWidth<760)?'and':'win';
+function apply(){os=pref==='auto'?auto():pref;document.body.className=os;sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===pref))}
+sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;pref=b.dataset.o;try{localStorage.setItem('upd-os',pref)}catch(e){}apply()};
+addEventListener('resize',()=>{if(pref==='auto')apply()});
+const more=document.getElementById('more');
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){const b=Array.from({length:12},gen);U.push(...b);add(b);hero();requestAnimationFrame(()=>{io.unobserve(more);io.observe(more)})}},{rootMargin:'900px 0px'});
+io.observe(more);
+apply();hero();
+}
+</script>
+</body>
+</html>
